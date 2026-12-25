@@ -23,10 +23,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Report dependency advisories
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(a.vulnerabilities ?? {}, null, 2))"
+      - name: Audit dependencies
+        run: npm audit --audit-level=moderate
       - name: Run tests
         run: npm test
       - name: Build production app
