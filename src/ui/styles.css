@@ -1,6 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
-
-:root{font-family:'DM Sans',Segoe UI,sans-serif;color:#f7f3e8;background:#123d32;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400;--felt:#15503f;--gold:#c5a66b;--ivory:#f8f5eb;--muted:#b9c9bd}
+:root{font-family:Segoe UI,Arial,sans-serif;color:#f7f3e8;background:#123d32;font-synthesis:none;text-rendering:optimizeLegibility;font-optical-sizing:auto;font-weight:400;--felt:#15503f;--gold:#c5a66b;--ivory:#f8f5eb;--muted:#b9c9bd}
 *{box-sizing:border-box}
 body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% 45%,#1a604b 0%,#124332 58%,#0d3028 100%)}
 button{font:inherit}
@@ -18,7 +16,7 @@ button{font:inherit}
 .game-area{width:min(1160px,94vw);margin:0 auto;flex:1;padding:42px 0 26px}
 .game-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:30px}
 .eyebrow,.pile-caption{font-size:9px;letter-spacing:1.8px;color:#c4ad7e;font-weight:700;margin:0 0 8px}
-h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(29px,4vw,43px);font-weight:500;letter-spacing:-.8px;margin:0;color:#fbf7ed}
+h1{font-family:Georgia,serif;font-size:clamp(29px,4vw,43px);font-weight:500;letter-spacing:-.8px;margin:0;color:#fbf7ed}
 .subheading{margin:7px 0 0;color:#c1d0c5;font-size:13px}
 .stats{display:flex;gap:28px;padding-bottom:3px}.stats div{display:flex;flex-direction:column;gap:6px}.stats span{font-size:8px;letter-spacing:1.6px;color:#a9c1b3}.stats b{font-size:20px;font-weight:500;color:#f7f2e5}.stats b small{font-size:12px;color:#b7c8bc}
 .tableau-board{border:1px solid #ffffff22;border-radius:18px;padding:24px clamp(12px,2.5vw,28px) 34px;background:linear-gradient(145deg,#ffffff0b,#ffffff03);box-shadow:0 22px 60px #061f1933,inset 0 1px #ffffff0a;min-height:510px}
