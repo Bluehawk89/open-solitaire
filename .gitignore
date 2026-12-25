@@ -1,0 +1,24 @@
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Go
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+/vendor/
+
+# Wails build output
+build/bin/
+build/windows/
+wailsjs/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
