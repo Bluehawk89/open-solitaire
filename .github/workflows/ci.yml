@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: open-solitaire-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web-checks:
     name: Type check, tests, and production build
