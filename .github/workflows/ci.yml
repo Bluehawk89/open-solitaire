@@ -55,10 +55,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path bin | Out-Null
           go build -trimpath -ldflags="-s -w" -o bin/OpenSolitaire.exe .
-      - name: Upload Windows executable
+      - name: Install NSIS
+        run: choco install nsis --yes --no-progress
+      - name: Build Windows installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\\NSIS\\makensis.exe" /V2 packaging/windows/installer.nsi
+      - name: Upload Windows application and installer
         uses: actions/upload-artifact@v4
         with:
           name: Open-Solitaire-Windows-x64
-          path: bin/OpenSolitaire.exe
+          path: |
+            bin/OpenSolitaire.exe
+            bin/OpenSolitaire-Setup.exe
           if-no-files-found: error
           retention-days: 14
