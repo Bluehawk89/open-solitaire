@@ -40,8 +40,8 @@ function CardFace({ card, selected, onClick, onDoubleClick, compact = false }: {
   )
 }
 
-function EmptyFoundation({ suit, onClick }: { suit: Suit; onClick: () => void }) {
-  return <button className="foundation-slot" onClick={onClick} aria-label={`${suit} foundation`}><span>{SUIT_SYMBOL[suit]}</span></button>
+function EmptyFoundation({ suit }: { suit: Suit }) {
+  return <div className="foundation-slot" aria-label={`${suit} foundation`}><span>{SUIT_SYMBOL[suit]}</span></div>
 }
 
 export default function App() {
@@ -208,7 +208,7 @@ export default function App() {
             <div className="foundations">
               {foundationSuits.map((suit) => {
                 const pile = game.foundations[suit]
-                return <div className="pile-group" key={suit}><span className="pile-caption">{suit.toUpperCase()}</span><div className="foundation-wrap" onClick={() => sendToFoundation(selection)}>{pile.length ? <CardFace card={pile.at(-1)} /> : <EmptyFoundation suit={suit} onClick={() => sendToFoundation(selection)} />}</div></div>
+                return <div className="pile-group" key={suit}><span className="pile-caption">{suit.toUpperCase()}</span><div className="foundation-wrap" onClick={() => sendToFoundation(selection)}>{pile.length ? <CardFace card={pile.at(-1)} /> : <EmptyFoundation suit={suit} />}</div></div>
               })}
             </div>
           </div>
