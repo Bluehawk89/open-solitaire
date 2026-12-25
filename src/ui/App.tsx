@@ -133,6 +133,10 @@ export default function App() {
 
   const sendToFoundation = (source: Selection) => {
     if (!source) return
+    if (source.source === 'tableau' && source.index !== game.tableau[source.column].length - 1) {
+      setMessage('Only the top card of a tableau column can move to a foundation.')
+      return
+    }
     const next = source.source === 'waste'
       ? moveWasteToFoundation(game)
       : moveTableauToFoundation(game, source.column)
@@ -235,7 +239,7 @@ export default function App() {
           <button onClick={undo} disabled={!past.length}><Undo2 size={16} /> Undo</button>
           <button onClick={redo} disabled={!future.length}><Redo2 size={16} /> Redo</button>
           <button onClick={findHint}><Lightbulb size={16} /> Hint</button>
-          <button onClick={startNew}><RotateCcw size={16} /> Restart</button>
+          <button onClick={startNew}><RotateCcw size={16} /> New deal</button>
           <button onClick={() => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.() }}><Maximize2 size={16} /> Full screen</button>
         </div>
       </section>
