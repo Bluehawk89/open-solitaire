@@ -29,7 +29,7 @@ Section "Install"
   SetShellVarContext all
   SetOutPath "$INSTDIR"
   File "bin\OpenSolitaire.exe"
-  File /oname=LICENSE.txt "LICENSE"
+  File /oname=LICENSE.txt "..\\..\\LICENSE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   CreateDirectory "$SMPROGRAMS\Open Solitaire"
