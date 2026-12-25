@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft, ArrowRight, CircleHelp, Crown, Lightbulb, Maximize2, RotateCcw, Shuffle, Undo2, Redo2 } from 'lucide-react'
+import { CircleHelp, Crown, Lightbulb, Maximize2, RotateCcw, Shuffle, Undo2, Redo2 } from 'lucide-react'
 import {
   drawFromStock, isWon, moveTableauToFoundation, moveTableauToTableau,
   moveWasteToFoundation, moveWasteToTableau, newGame, RANK_LABEL, SUIT_SYMBOL,
