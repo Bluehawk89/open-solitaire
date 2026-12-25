@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import {
+  canPlaceOnFoundation, canPlaceOnTableau, createDeck, drawFromStock,
+  isWon, moveTableauToTableau, newGame, type Card, type GameState,
+} from './solitaire'
+
+const card = (suit: Card['suit'], rank: number, faceUp = true): Card => ({
+  id: `${suit}-${rank}`, suit, rank, faceUp,
+})
+
+describe('Klondike rules', () => {
+  it('creates a standard 52-card deck', () => {
+    expect(createDeck()).toHaveLength(52)
+    expect(new Set(createDeck().map((item) => item.id)).size).toBe(52)
+  })
+
+  it('deals seven columns with 28 cards and 24 in stock', () => {
+    const game = newGame(() => 0.5)
+    expect(game.tableau.map((pile) => pile.length)).toEqual([1, 2, 3, 4, 5, 6, 7])
+    expect(game.tableau.flat()).toHaveLength(28)
+    expect(game.stock).toHaveLength(24)
+    expect(game.tableau.every((pile) => pile.at(-1)?.faceUp)).toBe(true)
+    expect(game.tableau.flat().filter((item) => !item.faceUp)).toHaveLength(21)
+  })
+
+  it('only stacks descending alternating colors and starts empty columns with kings', () => {
+    expect(canPlaceOnTableau(card('hearts', 8), card('clubs', 9))).toBe(true)
+    expect(canPlaceOnTableau(card('clubs', 8), card('spades', 9))).toBe(false)
+    expect(canPlaceOnTableau(card('hearts', 8), card('clubs', 7))).toBe(false)
+    expect(canPlaceOnTableau(card('spades', 13), undefined)).toBe(true)
+    expect(canPlaceOnTableau(card('spades', 12), undefined)).toBe(false)
+  })
+
+  it('builds foundations upward by suit, starting with aces', () => {
+    expect(canPlaceOnFoundation(card('hearts', 1), [])).toBe(true)
+    expect(canPlaceOnFoundation(card('hearts', 2), [])).toBe(false)
+    expect(canPlaceOnFoundation(card('hearts', 2), [card('hearts', 1)])).toBe(true)
+    expect(canPlaceOnFoundation(card('clubs', 2), [card('hearts', 1)])).toBe(false)
+  })
+
+  it('draws from stock and recycles waste', () => {
+    const game = newGame(() => 0.5)
+    const first = drawFromStock(game)
+    expect(first.stock).toHaveLength(23)
+    expect(first.waste).toHaveLength(1)
+    const recycled = drawFromStock({ ...first, stock: [], waste: first.waste })
+    expect(recycled.stock).toHaveLength(1)
+    expect(recycled.waste).toHaveLength(0)
+    expect(recycled.stock[0].faceUp).toBe(false)
+  })
+
+  it('moves a valid face-up sequence and turns over the exposed card', () => {
+    const state: GameState = {
+      stock: [], waste: [],
+      tableau: [
+        [card('spades', 12, false), card('clubs', 11), card('hearts', 10)],
+        [card('clubs', 13)],
+        [], [], [], [], [],
+      ],
+      foundations: { clubs: [], diamonds: [], hearts: [], spades: [] },
+      moves: 0,
+    }
+    const next = moveTableauToTableau(state, 0, 1, 2)
+    expect(next.tableau[2].map((item) => item.rank)).toEqual([11, 10])
+    expect(next.tableau[0]).toHaveLength(1)
+    expect(next.tableau[0][0].faceUp).toBe(true)
+    expect(next.moves).toBe(1)
+  })
+
+  it('recognizes a completed game only when all foundations are full', () => {
+    const state = newGame(() => 0.5)
+    expect(isWon(state)).toBe(false)
+    const won = {
+      ...state,
+      foundations: {
+        clubs: Array.from({ length: 13 }, (_, i) => card('clubs', i + 1)),
+        diamonds: Array.from({ length: 13 }, (_, i) => card('diamonds', i + 1)),
+        hearts: Array.from({ length: 13 }, (_, i) => card('hearts', i + 1)),
+        spades: Array.from({ length: 13 }, (_, i) => card('spades', i + 1)),
+      },
+    }
+    expect(isWon(won)).toBe(true)
+  })
+})
