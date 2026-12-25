@@ -37,7 +37,12 @@ Features will only be marked complete after they are implemented and tested. A W
 
 ## Technology
 
-The project is being developed with a web-based interface and a game engine designed to remain independent of the desktop shell. The initial development setup prioritizes a testable game experience; Windows desktop packaging will be added and validated before the first installer is announced.
+- **Interface:** React, TypeScript, and Vite.
+- **Desktop shell:** Wails v3, with a Go application entry point.
+- **Game logic:** a standalone TypeScript Klondike engine with automated rule tests.
+- **Windows builds:** GitHub Actions builds the frontend and native Windows executable. Installer packaging is being validated separately.
+
+The game engine is kept separate from the desktop shell so the rules can be tested independently and the application can evolve across desktop platforms.
 
 ## AI transparency
 
