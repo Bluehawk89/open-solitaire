@@ -60,8 +60,8 @@ describe('Klondike rules', () => {
       foundations: { clubs: [], diamonds: [], hearts: [], spades: [] },
       moves: 0,
     }
-    const next = moveTableauToTableau(state, 0, 1, 2)
-    expect(next.tableau[2].map((item) => item.rank)).toEqual([12, 11, 10])
+    const next = moveTableauToTableau(state, 0, 1, 1)
+    expect(next.tableau[1].map((item) => item.rank)).toEqual([12, 11, 10])
     expect(next.tableau[0]).toHaveLength(1)
     expect(next.tableau[0][0].faceUp).toBe(true)
     expect(next.moves).toBe(1)
