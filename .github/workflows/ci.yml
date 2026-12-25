@@ -60,7 +60,7 @@ jobs:
       - name: Build Windows installer
         shell: pwsh
         run: |
-          & "${env:ProgramFiles(x86)}\\NSIS\\makensis.exe" /V2 packaging/windows/installer.nsi
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /V2 packaging/windows/installer.nsi
       - name: Upload Windows application and installer
         uses: actions/upload-artifact@v4
         with:
