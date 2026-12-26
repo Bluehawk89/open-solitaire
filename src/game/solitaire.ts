@@ -92,19 +92,22 @@ export function isValidGameState(value: unknown): value is GameState {
       !Array.isArray(state.tableau) || state.tableau.length !== 7 ||
       !state.foundations || typeof state.foundations !== 'object' ||
       !Number.isSafeInteger(state.moves) || (state.moves ?? -1) < 0) return false
-  if (!state.tableau.every(Array.isArray)) return false
+  // for...of visits sparse-array holes as undefined; every() would skip them.
+  for (const column of state.tableau) {
+    if (!Array.isArray(column)) return false
+  }
   const piles: Array<{ cards: unknown; face: 'down' | 'up' | 'mixed' }> = [
     { cards: state.stock, face: 'down' },
     { cards: state.waste, face: 'up' },
     ...state.tableau.map((cards) => ({ cards, face: 'mixed' as const })),
     ...SUITS.map((suit) => ({ cards: state.foundations?.[suit], face: 'up' as const })),
   ]
-  if (!SUITS.every((suit) => Array.isArray(state.foundations?.[suit]))) return false
   const seen = new Set<string>()
   for (const pile of piles) {
     if (!Array.isArray(pile.cards)) return false
     let faceUpSeen = false
-    for (const item of pile.cards) {
+    for (let index = 0; index < pile.cards.length; index++) {
+      const item = pile.cards[index]
       if (!item || typeof item !== 'object') return false
       const card = item as Card
       if (!SUITS.includes(card.suit) || !Number.isInteger(card.rank) ||
@@ -115,7 +118,7 @@ export function isValidGameState(value: unknown): value is GameState {
       if (pile.face === 'up' && !card.faceUp) return false
       if (pile.face === 'mixed') {
         if (card.faceUp) {
-          const previous = pile.cards[pile.cards.indexOf(item) - 1] as Card | undefined
+          const previous = pile.cards[index - 1] as Card | undefined
           if (previous?.faceUp && !canPlaceOnTableau(card, previous)) return false
           faceUpSeen = true
         } else if (faceUpSeen) return false
