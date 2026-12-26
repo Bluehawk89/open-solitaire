@@ -114,8 +114,11 @@ export function isValidGameState(value: unknown): value is GameState {
       if (pile.face === 'down' && card.faceUp) return false
       if (pile.face === 'up' && !card.faceUp) return false
       if (pile.face === 'mixed') {
-        if (card.faceUp) faceUpSeen = true
-        else if (faceUpSeen) return false
+        if (card.faceUp) {
+          const previous = pile.cards[pile.cards.indexOf(item) - 1] as Card | undefined
+          if (previous?.faceUp && !canPlaceOnTableau(card, previous)) return false
+          faceUpSeen = true
+        } else if (faceUpSeen) return false
       }
       seen.add(card.id)
     }
