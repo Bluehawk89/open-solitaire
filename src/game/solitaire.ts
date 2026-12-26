@@ -25,10 +25,10 @@ export const SUIT_SYMBOL: Record<Suit, string> = {
   clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠',
 }
 export const RANK_LABEL = (rank: number) =>
-  rank === 1 ? 'Ace' : rank === 11 ? 'Jack' : rank === 12 ? 'Queen' : rank === 13 ? 'King' : String(rank)
+  rank === 1 ? 'A' : rank === 11 ? 'J' : rank === 12 ? 'Q' : rank === 13 ? 'K' : String(rank)
 
 export function cardName(card: Card): string {
-  return `${RANK_LABEL(card.rank)} of ${card.suit}`
+  return `${card.rank === 1 ? 'Ace' : card.rank === 11 ? 'Jack' : card.rank === 12 ? 'Queen' : card.rank === 13 ? 'King' : card.rank} of ${card.suit[0].toUpperCase()}${card.suit.slice(1)}`
 }
 
 export function createDeck(): Card[] {
