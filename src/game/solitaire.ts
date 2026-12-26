@@ -84,6 +84,17 @@ export function canPlaceOnFoundation(card: Card, pile: Card[]): boolean {
   return top.suit === card.suit && card.rank === top.rank + 1
 }
 
+/** Return true only when every card is face-up and the sequence follows Klondike order. */
+function isFaceUpSequence(cards: Card[]): boolean {
+  if (cards.length === 0) return false
+  for (let index = 0; index < cards.length; index++) {
+    const current = cards[index]
+    if (!current?.faceUp) return false
+    if (index > 0 && !canPlaceOnTableau(current, cards[index - 1])) return false
+  }
+  return true
+}
+
 /** Validate the complete 52-card position before trusting a saved or external state. */
 export function isValidGameState(value: unknown): value is GameState {
   if (!value || typeof value !== 'object') return false
@@ -125,6 +136,8 @@ export function isValidGameState(value: unknown): value is GameState {
       }
       seen.add(card.id)
     }
+    // A non-empty Klondike column must always expose at least one card.
+    if (pile.face === 'mixed' && pile.cards.length > 0 && !faceUpSeen) return false
   }
   if (seen.size !== 52) return false
   for (const suit of SUITS) {
@@ -171,7 +184,7 @@ export function moveTableauToTableau(
       cardIndex < 0 || from === to) return state
   const source = state.tableau[from]
   const moving = source[cardIndex]
-  if (!moving?.faceUp || !source.slice(cardIndex).every((card) => card.faceUp)) return state
+  if (!moving || !isFaceUpSequence(source.slice(cardIndex))) return state
   if (!canPlaceOnTableau(moving, state.tableau[to].at(-1))) return state
 
   const tableau = state.tableau.map((pile) => [...pile])
@@ -223,7 +236,7 @@ export function getLegalMoves(state: GameState): LegalMove[] {
   }
   state.tableau.forEach((source, fromColumn) => {
     source.forEach((card, cardIndex) => {
-      if (!card.faceUp || !source.slice(cardIndex).every((item) => item.faceUp)) return
+      if (!card.faceUp || !isFaceUpSequence(source.slice(cardIndex))) return
       const revealsCard = cardIndex > 0 && !source[cardIndex - 1].faceUp
       if (cardIndex === source.length - 1 && canPlaceOnFoundation(card, state.foundations[card.suit]))
         moves.push({ kind: 'tableau-to-foundation', cardId: card.id, fromColumn, suit: card.suit, revealsCard })
