@@ -174,7 +174,7 @@ export default function App() {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); undo() }
       else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'y') { event.preventDefault(); redo() }
       else if (event.key.toLowerCase() === 'n' && !event.ctrlKey && !event.metaKey) startNew()
-      else if (event.key === 'Escape') setSelection(null)
+      else if (event.key === 'Escape') { setSelection(null); setHint(false); setHintMove(null) }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -207,7 +207,7 @@ export default function App() {
         <div className="tableau-board">
           <div className="upper-row">
             <div className="stock-waste">
-              <div className="pile-group"><span className="pile-caption">STOCK</span><button className="stock-slot" onClick={draw} aria-label={game.stock.length ? 'Draw from stock' : 'Recycle waste'}>{game.stock.length ? <span className="stock-design">✦<small>OPEN<br/>SOLITAIRE</small></span> : <RotateCcw size={22} />}</button></div>
+              <div className="pile-group"><span className="pile-caption">STOCK</span><button className="stock-slot" onClick={draw} disabled={!game.stock.length && !game.waste.length} aria-label={game.stock.length ? 'Draw from stock' : game.waste.length ? 'Recycle waste' : 'Stock empty'}>{game.stock.length ? <span className="stock-design">✦<small>OPEN<br/>SOLITAIRE</small></span> : <RotateCcw size={22} />}</button></div>
               <div className="pile-group"><span className="pile-caption">WASTE</span><div className="waste-slot"><CardFace card={game.waste.at(-1)} selected={selection?.source === 'waste'} onClick={() => { if (game.waste.length) { setSelection({ source: 'waste' }); setMessage('Select a destination column or foundation.') } }} onDoubleClick={() => sendToFoundation({ source: 'waste' })} /></div></div>
             </div>
             <div className="foundations">
