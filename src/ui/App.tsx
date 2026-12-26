@@ -42,7 +42,7 @@ function CardFace({ card, selected, hinted = false, onClick, onDoubleClick, comp
 }
 
 function EmptyFoundation({ suit }: { suit: Suit }) {
-  return <div className="foundation-slot" aria-label={`${suit} suit pile`}><span>{SUIT_SYMBOL[suit]}</span></div>
+  return <button type="button" className="foundation-slot" aria-label={`${suit} suit pile`}><span>{SUIT_SYMBOL[suit]}</span></button>
 }
 
 export default function App() {
@@ -112,7 +112,7 @@ export default function App() {
     setHint(false)
     setHintMove(null)
     const next = drawFromStock(game)
-    if (next !== game) commit(next, game.stock.length ? 'Card drawn.' : 'Waste recycled into the stock.')
+    if (next !== game) commit(next, game.stock.length ? 'Card drawn from the draw pile.' : 'Discard pile returned to the draw pile.')
     setSelection(null)
   }
 
@@ -165,7 +165,7 @@ export default function App() {
     setHint(true)
     setHintMove(move)
     if (!move) {
-      setMessage(game.stock.length ? 'No card move is available. Draw from the stock to continue.' : game.waste.length ? 'No card move is available. Recycle the waste to continue.' : 'No legal moves remain. Start a new deal to play again.')
+      setMessage(game.stock.length ? 'No card move is available. Draw a card to continue.' : game.waste.length ? 'No card move is available. Turn over the discard pile to continue.' : 'No legal moves remain. Start a new deal to play again.')
       return
     }
     const card = [...game.waste, ...game.tableau.flat()].find((item) => item.id === move.cardId)
@@ -222,8 +222,8 @@ export default function App() {
         <div className="tableau-board">
           <div className="upper-row">
             <div className="stock-waste">
-              <div className="pile-group"><span className="pile-caption">STOCK</span><button className="stock-slot" onClick={draw} disabled={!game.stock.length && !game.waste.length} aria-label={game.stock.length ? 'Draw from stock' : game.waste.length ? 'Recycle waste' : 'Stock empty'}>{game.stock.length ? <span className="stock-design">✦<small>OPEN<br/>SOLITAIRE</small></span> : <RotateCcw size={22} />}</button></div>
-              <div className="pile-group"><span className="pile-caption">WASTE</span><div className="waste-slot"><CardFace card={game.waste.at(-1)} selected={selection?.source === 'waste'} hinted={hintMove?.kind.startsWith('waste-') === true} onClick={() => { if (game.waste.length) { setHint(false); setHintMove(null); setSelection({ source: 'waste' }); setMessage('Select a destination column or foundation.') } }} onDoubleClick={() => sendToFoundation({ source: 'waste' })} /></div></div>
+              <div className="pile-group"><span className="pile-caption">DRAW PILE</span><button className="stock-slot" onClick={draw} disabled={!game.stock.length && !game.waste.length} aria-label={game.stock.length ? 'Draw a card' : game.waste.length ? 'Turn over discard pile' : 'Draw pile empty'}>{game.stock.length ? <span className="stock-design">✦<small>OPEN<br/>SOLITAIRE</small></span> : <RotateCcw size={22} />}</button></div>
+              <div className="pile-group"><span className="pile-caption">DISCARD PILE</span><div className="waste-slot"><CardFace card={game.waste.at(-1)} selected={selection?.source === 'waste'} hinted={hintMove?.kind.startsWith('waste-') === true} onClick={() => { if (game.waste.length) { setHint(false); setHintMove(null); setSelection({ source: 'waste' }); setMessage('Select a destination column or suit pile.') } }} onDoubleClick={() => sendToFoundation({ source: 'waste' })} /></div></div>
             </div>
             <div className="foundations">
               {foundationSuits.map((suit) => {
@@ -238,7 +238,7 @@ export default function App() {
               <div className={`tableau-column ${selection?.source === 'tableau' && selection.column === column ? 'active-column' : ''} ${hintMove && 'toColumn' in hintMove && hintMove.toColumn === column ? 'hint-target' : ''}`} key={column} onClick={() => { if (!pile.length && selection) chooseTableau(column, 0) }}>
                 <span className="pile-caption">COLUMN {column + 1}</span>
                 <div className="card-stack">
-                  {pile.length === 0 && <div className="empty-column" aria-label={`Empty column ${column + 1}`} />}
+                  {pile.length === 0 && <button type="button" className="empty-column" aria-label={`Empty column ${column + 1}`} />}
                   {pile.map((card, index) => (
                     <div className="stacked-card" style={{ top: `${pile.slice(0, index).reduce((offset, previous) => offset + (previous.faceUp ? 31 : 15), 0)}px`, zIndex: index + 1 }} key={card.id}>
                       <CardFace card={card} hinted={hintedCardIds.has(card.id)} selected={selection?.source === 'tableau' && selection.column === column && index >= selection.index} onClick={() => chooseTableau(column, index)} onDoubleClick={() => { if (index === pile.length - 1) sendToFoundation({ source: 'tableau', column, index }) }} />
