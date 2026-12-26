@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   canPlaceOnFoundation, canPlaceOnTableau, createDeck, drawFromStock,
-  getLegalMoves, isValidGameState, isWon, moveTableauToTableau,
-  moveWasteToTableau, newGame, type Card, type GameState,
+  getLegalMoves, isValidGameState, isWon, moveTableauToFoundation, moveTableauToTableau,
+  moveWasteToFoundation, moveWasteToTableau, newGame, type Card, type GameState,
 } from './solitaire'
 
 const card = (suit: Card['suit'], rank: number, faceUp = true): Card => ({
@@ -69,6 +69,31 @@ describe('Klondike rules', () => {
     }
     const next = moveTableauToTableau(state, 0, 1, 1)
     expect(next.tableau[1].map((item) => item.rank)).toEqual([12, 11, 10])
+    expect(next.tableau[0]).toHaveLength(1)
+    expect(next.tableau[0][0].faceUp).toBe(true)
+    expect(next.moves).toBe(1)
+  })
+
+  it('moves a waste card to its matching suit pile and counts the move', () => {
+    const ace = card('hearts', 1)
+    const state: GameState = {
+      stock: [], waste: [ace], tableau: [[], [], [], [], [], [], []],
+      foundations: emptyFoundations(), moves: 4,
+    }
+    const next = moveWasteToFoundation(state)
+    expect(next.waste).toHaveLength(0)
+    expect(next.foundations.hearts).toEqual([ace])
+    expect(next.moves).toBe(5)
+  })
+
+  it('moves a column top card to its suit pile and turns over the card below', () => {
+    const state: GameState = {
+      stock: [], waste: [],
+      tableau: [[card('clubs', 2, false), card('clubs', 1)], [], [], [], [], [], []],
+      foundations: emptyFoundations(), moves: 0,
+    }
+    const next = moveTableauToFoundation(state, 0)
+    expect(next.foundations.clubs.map((item) => item.rank)).toEqual([1])
     expect(next.tableau[0]).toHaveLength(1)
     expect(next.tableau[0][0].faceUp).toBe(true)
     expect(next.moves).toBe(1)
