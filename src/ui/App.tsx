@@ -121,9 +121,19 @@ export default function App() {
     setHintMove(null)
     if (selection) {
       if (selection.source === 'waste') {
-        if (commit(moveWasteToTableau(game, column), 'Card moved to a column.')) return
+        const movingCard = game.waste.at(-1)
+        const success = movingCard
+          ? `${cardName(movingCard)} moved to column ${column + 1}.`
+          : 'Card moved to a column.'
+        if (commit(moveWasteToTableau(game, column), success)) return
       } else if (selection.source === 'tableau') {
-        if (commit(moveTableauToTableau(game, selection.column, selection.index, column), 'Cards moved to a new column.')) return
+        const sourcePile = game.tableau[selection.column]
+        const movingCard = sourcePile[selection.index]
+        const movingCount = sourcePile.length - selection.index
+        const success = movingCount === 1 && movingCard
+          ? `${cardName(movingCard)} moved to column ${column + 1}.`
+          : `${movingCount} cards moved from column ${selection.column + 1} to column ${column + 1}.`
+        if (commit(moveTableauToTableau(game, selection.column, selection.index, column), success)) return
       }
       if (selection.source === 'tableau' && selection.column === column && selection.index === index) {
         setSelection(null)
@@ -145,10 +155,14 @@ export default function App() {
       setMessage('Only the top card of a column can move to a suit pile.')
       return
     }
+    const movingCard = source.source === 'waste'
+      ? game.waste.at(-1)
+      : game.tableau[source.column].at(-1)
     const next = source.source === 'waste'
       ? moveWasteToFoundation(game)
       : moveTableauToFoundation(game, source.column)
-    if (commit(next, 'Card placed on its suit pile.')) return
+    const success = movingCard ? `${cardName(movingCard)} moved to its suit pile.` : 'Card placed on its suit pile.'
+    if (commit(next, success)) return
     setMessage('Build each suit pile upward from Ace to King.')
   }
 
