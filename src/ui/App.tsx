@@ -85,30 +85,32 @@ export default function App() {
   }
 
   const undo = useCallback(() => {
-    setPast((items) => {
-      if (!items.length) return items
-      const previous = items[items.length - 1]
-      setFuture((redo) => [game, ...redo])
-      setGame(previous)
-      setSelection(null)
-      setMessage('Move undone.')
-      return items.slice(0, -1)
-    })
-  }, [game])
+    if (!past.length) return
+    const previous = past[past.length - 1]
+    setFuture([game, ...future])
+    setGame(previous)
+    setPast(past.slice(0, -1))
+    setSelection(null)
+    setHint(false)
+    setHintMove(null)
+    setMessage('Move undone.')
+  }, [future, game, past])
 
   const redo = useCallback(() => {
-    setFuture((items) => {
-      if (!items.length) return items
-      const next = items[0]
-      setPast((undoItems) => [...undoItems, game])
-      setGame(next)
-      setSelection(null)
-      setMessage('Move restored.')
-      return items.slice(1)
-    })
-  }, [game])
+    if (!future.length) return
+    const next = future[0]
+    setPast([...past, game])
+    setGame(next)
+    setFuture(future.slice(1))
+    setSelection(null)
+    setHint(false)
+    setHintMove(null)
+    setMessage('Move restored.')
+  }, [future, game, past])
 
   const draw = () => {
+    setHint(false)
+    setHintMove(null)
     const next = drawFromStock(game)
     if (next !== game) commit(next, game.stock.length ? 'Card drawn.' : 'Waste recycled into the stock.')
     setSelection(null)
@@ -206,12 +208,12 @@ export default function App() {
           <div className="upper-row">
             <div className="stock-waste">
               <div className="pile-group"><span className="pile-caption">STOCK</span><button className="stock-slot" onClick={draw} disabled={!game.stock.length && !game.waste.length} aria-label={game.stock.length ? 'Draw from stock' : game.waste.length ? 'Recycle waste' : 'Stock empty'}>{game.stock.length ? <span className="stock-design">✦<small>OPEN<br/>SOLITAIRE</small></span> : <RotateCcw size={22} />}</button></div>
-              <div className="pile-group"><span className="pile-caption">WASTE</span><div className="waste-slot"><CardFace card={game.waste.at(-1)} selected={selection?.source === 'waste'} hinted={hintMove?.kind.startsWith('waste-') === true} onClick={() => { if (game.waste.length) { setSelection({ source: 'waste' }); setMessage('Select a destination column or foundation.') } }} onDoubleClick={() => sendToFoundation({ source: 'waste' })} /></div></div>
+              <div className="pile-group"><span className="pile-caption">WASTE</span><div className="waste-slot"><CardFace card={game.waste.at(-1)} selected={selection?.source === 'waste'} hinted={hintMove?.kind.startsWith('waste-') === true} onClick={() => { if (game.waste.length) { setHint(false); setHintMove(null); setSelection({ source: 'waste' }); setMessage('Select a destination column or foundation.') } }} onDoubleClick={() => sendToFoundation({ source: 'waste' })} /></div></div>
             </div>
             <div className="foundations">
               {foundationSuits.map((suit) => {
                 const pile = game.foundations[suit]
-                return <div className="pile-group" key={suit}><span className="pile-caption">{suit.toUpperCase()}</span><div className="foundation-wrap" onClick={() => sendToFoundation(selection)}>{pile.length ? <CardFace card={pile.at(-1)} /> : <EmptyFoundation suit={suit} />}</div></div>
+                return <div className="pile-group" key={suit}><span className="pile-caption">{suit.toUpperCase()}</span><div className={`foundation-wrap ${hintMove && (hintMove.kind === 'waste-to-foundation' || hintMove.kind === 'tableau-to-foundation') && hintMove.suit === suit ? 'hint-target' : ''}`} onClick={() => sendToFoundation(selection)}>{pile.length ? <CardFace card={pile.at(-1)} /> : <EmptyFoundation suit={suit} />}</div></div>
               })}
             </div>
           </div>
