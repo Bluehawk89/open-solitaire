@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { CircleHelp, Crown, Lightbulb, Maximize2, RotateCcw, Shuffle, Undo2, Redo2 } from 'lucide-react'
+import { Window } from '@wailsio/runtime'
 import {
   drawFromStock, isWon, moveTableauToFoundation, moveTableauToTableau,
   moveWasteToFoundation, moveWasteToTableau, newGame, RANK_LABEL, SUIT_SYMBOL,
@@ -240,7 +241,7 @@ export default function App() {
           <button onClick={redo} disabled={!future.length}><Redo2 size={16} /> Redo</button>
           <button onClick={findHint}><Lightbulb size={16} /> Hint</button>
           <button onClick={startNew}><RotateCcw size={16} /> New deal</button>
-          <button onClick={() => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.() }}><Maximize2 size={16} /> Full screen</button>
+          <button onClick={() => { void Window.ToggleFullscreen().catch(() => setMessage("Fullscreen is unavailable in this window.")) }}><Maximize2 size={16} /> Full screen</button>
         </div>
       </section>
       <footer><span>OPEN SOLITAIRE</span><span>FREE FOREVER <i>·</i> NO ADS <i>·</i> YOUR GAME, YOUR DEVICE</span><span>GPL-3.0-OR-LATER</span></footer>
