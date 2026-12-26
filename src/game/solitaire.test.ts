@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   canPlaceOnFoundation, canPlaceOnTableau, createDeck, drawFromStock,
-  isWon, moveTableauToTableau, newGame, type Card, type GameState,
+  getLegalMoves, isValidGameState, isWon, moveTableauToTableau,
+  moveWasteToTableau, newGame, type Card, type GameState,
 } from './solitaire'
 
 const card = (suit: Card['suit'], rank: number, faceUp = true): Card => ({
   id: `${suit}-${rank}`, suit, rank, faceUp,
+})
+
+const emptyFoundations = (): GameState['foundations'] => ({
+  clubs: [], diamonds: [], hearts: [], spades: [],
 })
 
 describe('Klondike rules', () => {
@@ -29,6 +34,7 @@ describe('Klondike rules', () => {
     expect(canPlaceOnTableau(card('hearts', 8), card('clubs', 7))).toBe(false)
     expect(canPlaceOnTableau(card('spades', 13), undefined)).toBe(true)
     expect(canPlaceOnTableau(card('spades', 12), undefined)).toBe(false)
+    expect(canPlaceOnTableau(card('spades', 13, false), undefined)).toBe(false)
   })
 
   it('builds foundations upward by suit, starting with aces', () => {
@@ -36,17 +42,18 @@ describe('Klondike rules', () => {
     expect(canPlaceOnFoundation(card('hearts', 2), [])).toBe(false)
     expect(canPlaceOnFoundation(card('hearts', 2), [card('hearts', 1)])).toBe(true)
     expect(canPlaceOnFoundation(card('clubs', 2), [card('hearts', 1)])).toBe(false)
+    expect(canPlaceOnFoundation(card('hearts', 1, false), [])).toBe(false)
   })
 
-  it('draws from stock and recycles waste', () => {
+  it('draws from stock and recycles waste in draw order', () => {
     const game = newGame(() => 0.5)
     const first = drawFromStock(game)
     expect(first.stock).toHaveLength(23)
     expect(first.waste).toHaveLength(1)
-    const recycled = drawFromStock({ ...first, stock: [], waste: first.waste })
-    expect(recycled.stock).toHaveLength(1)
-    expect(recycled.waste).toHaveLength(0)
-    expect(recycled.stock[0].faceUp).toBe(false)
+    const second = drawFromStock({ ...first, stock: [], waste: first.waste })
+    expect(second.stock).toHaveLength(1)
+    expect(second.waste).toHaveLength(0)
+    expect(second.stock[0].faceUp).toBe(false)
   })
 
   it('moves a valid face-up sequence and turns over the exposed card', () => {
@@ -57,7 +64,7 @@ describe('Klondike rules', () => {
         [card('hearts', 12)],
         [], [], [], [], [],
       ],
-      foundations: { clubs: [], diamonds: [], hearts: [], spades: [] },
+      foundations: emptyFoundations(),
       moves: 0,
     }
     const next = moveTableauToTableau(state, 0, 1, 1)
@@ -65,6 +72,49 @@ describe('Klondike rules', () => {
     expect(next.tableau[0]).toHaveLength(1)
     expect(next.tableau[0][0].faceUp).toBe(true)
     expect(next.moves).toBe(1)
+  })
+
+  it('rejects invalid waste destinations without losing the card', () => {
+    const game = newGame(() => 0.5)
+    const king = card('spades', 13)
+    const state = { ...game, waste: [king] }
+    expect(moveWasteToTableau(state, -1)).toBe(state)
+    expect(moveWasteToTableau(state, 7)).toBe(state)
+    expect(moveWasteToTableau(state, 1.5)).toBe(state)
+  })
+
+  it('rejects invalid tableau indices without changing the state', () => {
+    const game = newGame(() => 0.5)
+    expect(moveTableauToTableau(game, -1, 0, 1)).toBe(game)
+    expect(moveTableauToTableau(game, 0, -1, 1)).toBe(game)
+    expect(moveTableauToTableau(game, 0, 0, 7)).toBe(game)
+    expect(moveTableauToTableau(game, 0, 0, 0)).toBe(game)
+  })
+
+  it('finds tableau-to-tableau moves, including moves that reveal hidden cards', () => {
+    const state: GameState = {
+      stock: [], waste: [],
+      tableau: [
+        [card('spades', 12, false), card('clubs', 11)],
+        [card('hearts', 12)],
+        [], [], [], [], [],
+      ],
+      foundations: emptyFoundations(),
+      moves: 0,
+    }
+    expect(getLegalMoves(state)).toContainEqual({
+      kind: 'tableau-to-tableau', cardId: 'clubs-11',
+      fromColumn: 0, cardIndex: 1, toColumn: 1, revealsCard: true,
+    })
+  })
+
+  it('validates complete saved games and rejects missing or duplicate cards', () => {
+    const game = newGame(() => 0.5)
+    expect(isValidGameState(game)).toBe(true)
+    expect(isValidGameState({ ...game, foundations: undefined })).toBe(false)
+    const duplicate = { ...game, stock: [...game.stock, game.tableau[0][0]] }
+    expect(isValidGameState(duplicate)).toBe(false)
+    expect(isValidGameState({ ...game, moves: -1 })).toBe(false)
   })
 
   it('recognizes a completed game only when all foundations are full', () => {
