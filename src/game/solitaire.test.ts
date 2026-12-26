@@ -142,6 +142,31 @@ describe('Klondike rules', () => {
     expect(isValidGameState({ ...game, moves: -1 })).toBe(false)
   })
 
+  it('rejects non-empty tableau columns with no face-up card', () => {
+    const game = newGame(() => 0.5)
+    const tableau = game.tableau.map((pile, index) =>
+      index === 0 ? pile.map((item) => ({ ...item, faceUp: false })) : pile,
+    )
+    expect(isValidGameState({ ...game, tableau })).toBe(false)
+  })
+
+  it('rejects malformed face-up sequences for moves and hints', () => {
+    const state: GameState = {
+      stock: [], waste: [],
+      tableau: [
+        [card('clubs', 10), card('spades', 9)],
+        [card('hearts', 11)],
+        [], [], [], [], [],
+      ],
+      foundations: emptyFoundations(),
+      moves: 0,
+    }
+    expect(moveTableauToTableau(state, 0, 0, 1)).toBe(state)
+    expect(getLegalMoves(state)).not.toContainEqual(expect.objectContaining({
+      kind: 'tableau-to-tableau', fromColumn: 0, cardIndex: 0, toColumn: 1,
+    }))
+  })
+
   it('rejects saved tableau columns with an illegal face-up sequence', () => {
     const game = newGame(() => 0.5)
     const top = game.tableau[0][0]
