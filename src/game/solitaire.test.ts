@@ -117,6 +117,18 @@ describe('Klondike rules', () => {
     expect(isValidGameState({ ...game, moves: -1 })).toBe(false)
   })
 
+  it('rejects saved tableau columns with an illegal face-up sequence', () => {
+    const game = newGame(() => 0.5)
+    const top = game.tableau[0][0]
+    const invalidCard = game.stock.find((item) => !canPlaceOnTableau({ ...item, faceUp: true }, top))!
+    const invalid = {
+      ...game,
+      stock: game.stock.filter((item) => item.id !== invalidCard.id),
+      tableau: [[top, { ...invalidCard, faceUp: true }], ...game.tableau.slice(1)],
+    }
+    expect(isValidGameState(invalid)).toBe(false)
+  })
+
   it('recognizes a completed game only when all foundations are full', () => {
     const state = newGame(() => 0.5)
     expect(isWon(state)).toBe(false)
