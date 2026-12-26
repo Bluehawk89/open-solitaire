@@ -14,12 +14,22 @@ export type GameState = {
   moves: number
 }
 
+export type LegalMove =
+  | { kind: 'waste-to-tableau'; cardId: string; toColumn: number }
+  | { kind: 'waste-to-foundation'; cardId: string; suit: Suit }
+  | { kind: 'tableau-to-tableau'; cardId: string; fromColumn: number; cardIndex: number; toColumn: number; revealsCard: boolean }
+  | { kind: 'tableau-to-foundation'; cardId: string; fromColumn: number; suit: Suit; revealsCard: boolean }
+
 export const SUITS: Suit[] = ['clubs', 'diamonds', 'hearts', 'spades']
 export const SUIT_SYMBOL: Record<Suit, string> = {
   clubs: '♣', diamonds: '♦', hearts: '♥', spades: '♠',
 }
 export const RANK_LABEL = (rank: number) =>
-  rank === 1 ? 'A' : rank === 11 ? 'J' : rank === 12 ? 'Q' : rank === 13 ? 'K' : String(rank)
+  rank === 1 ? 'Ace' : rank === 11 ? 'Jack' : rank === 12 ? 'Queen' : rank === 13 ? 'King' : String(rank)
+
+export function cardName(card: Card): string {
+  return `${RANK_LABEL(card.rank)} of ${card.suit}`
+}
 
 export function createDeck(): Card[] {
   return SUITS.flatMap((suit) =>
@@ -35,7 +45,8 @@ export function createDeck(): Card[] {
 export function shuffle<T>(items: T[], random: () => number = Math.random): T[] {
   const result = [...items]
   for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
+    const value = random()
+    const j = Math.min(i, Math.max(0, Math.floor((Number.isFinite(value) ? value : 0) * (i + 1))))
     ;[result[i], result[j]] = [result[j], result[i]]
   }
   return result
@@ -47,9 +58,8 @@ export function newGame(random: () => number = Math.random): GameState {
     deck.slice(column * (column + 1) / 2, (column + 1) * (column + 2) / 2)
       .map((card, index, pile) => ({ ...card, faceUp: index === pile.length - 1 })),
   )
-  const dealt = 28
   return {
-    stock: deck.slice(dealt),
+    stock: deck.slice(28),
     waste: [],
     tableau,
     foundations: { clubs: [], diamonds: [], hearts: [], spades: [] },
@@ -62,14 +72,60 @@ export function isRed(card: Card): boolean {
 }
 
 export function canPlaceOnTableau(moving: Card, target: Card | undefined): boolean {
+  if (!moving.faceUp) return false
   if (!target) return moving.rank === 13
   return target.faceUp && isRed(moving) !== isRed(target) && moving.rank === target.rank - 1
 }
 
 export function canPlaceOnFoundation(card: Card, pile: Card[]): boolean {
+  if (!card.faceUp) return false
   if (pile.length === 0) return card.rank === 1
   const top = pile[pile.length - 1]
   return top.suit === card.suit && card.rank === top.rank + 1
+}
+
+/** Validate the complete 52-card position before trusting a saved or external state. */
+export function isValidGameState(value: unknown): value is GameState {
+  if (!value || typeof value !== 'object') return false
+  const state = value as Partial<GameState>
+  if (!Array.isArray(state.stock) || !Array.isArray(state.waste) ||
+      !Array.isArray(state.tableau) || state.tableau.length !== 7 ||
+      !state.foundations || typeof state.foundations !== 'object' ||
+      !Number.isSafeInteger(state.moves) || (state.moves ?? -1) < 0) return false
+  if (!state.tableau.every(Array.isArray)) return false
+  const piles: Array<{ cards: unknown; face: 'down' | 'up' | 'mixed' }> = [
+    { cards: state.stock, face: 'down' },
+    { cards: state.waste, face: 'up' },
+    ...state.tableau.map((cards) => ({ cards, face: 'mixed' as const })),
+    ...SUITS.map((suit) => ({ cards: state.foundations?.[suit], face: 'up' as const })),
+  ]
+  if (!SUITS.every((suit) => Array.isArray(state.foundations?.[suit]))) return false
+  const seen = new Set<string>()
+  for (const pile of piles) {
+    if (!Array.isArray(pile.cards)) return false
+    let faceUpSeen = false
+    for (const item of pile.cards) {
+      if (!item || typeof item !== 'object') return false
+      const card = item as Card
+      if (!SUITS.includes(card.suit) || !Number.isInteger(card.rank) ||
+          card.rank < 1 || card.rank > 13 ||
+          card.id !== `${card.suit}-${card.rank}` ||
+          typeof card.faceUp !== 'boolean' || seen.has(card.id)) return false
+      if (pile.face === 'down' && card.faceUp) return false
+      if (pile.face === 'up' && !card.faceUp) return false
+      if (pile.face === 'mixed') {
+        if (card.faceUp) faceUpSeen = true
+        else if (faceUpSeen) return false
+      }
+      seen.add(card.id)
+    }
+  }
+  if (seen.size !== 52) return false
+  for (const suit of SUITS) {
+    const pile = state.foundations[suit]!
+    if (pile.some((card, index) => card.suit !== suit || card.rank !== index + 1)) return false
+  }
+  return true
 }
 
 export function drawFromStock(state: GameState): GameState {
@@ -92,8 +148,9 @@ export function drawFromStock(state: GameState): GameState {
 }
 
 export function moveWasteToTableau(state: GameState, column: number): GameState {
+  if (!Number.isInteger(column) || column < 0 || column >= state.tableau.length) return state
   const card = state.waste[state.waste.length - 1]
-  if (!card || !canPlaceOnTableau(card, state.tableau[column]?.at(-1))) return state
+  if (!card || !canPlaceOnTableau(card, state.tableau[column].at(-1))) return state
   const tableau = state.tableau.map((pile, index) =>
     index === column ? [...pile, card] : pile,
   )
@@ -103,7 +160,9 @@ export function moveWasteToTableau(state: GameState, column: number): GameState 
 export function moveTableauToTableau(
   state: GameState, from: number, cardIndex: number, to: number,
 ): GameState {
-  if (from === to || !state.tableau[from] || !state.tableau[to]) return state
+  if (![from, cardIndex, to].every(Number.isInteger) ||
+      from < 0 || from >= state.tableau.length || to < 0 || to >= state.tableau.length ||
+      cardIndex < 0 || from === to) return state
   const source = state.tableau[from]
   const moving = source[cardIndex]
   if (!moving?.faceUp || !source.slice(cardIndex).every((card) => card.faceUp)) return state
@@ -129,9 +188,10 @@ export function moveWasteToFoundation(state: GameState): GameState {
 }
 
 export function moveTableauToFoundation(state: GameState, column: number): GameState {
+  if (!Number.isInteger(column) || column < 0 || column >= state.tableau.length) return state
   const pile = state.tableau[column]
-  const card = pile?.at(-1)
-  if (!pile || !card?.faceUp || !canPlaceOnFoundation(card, state.foundations[card.suit])) return state
+  const card = pile.at(-1)
+  if (!card || !canPlaceOnFoundation(card, state.foundations[card.suit])) return state
   const tableau = state.tableau.map((cards, index) => index === column ? cards.slice(0, -1) : cards)
   const exposed = tableau[column].at(-1)
   if (exposed && !exposed.faceUp) tableau[column][tableau[column].length - 1] = { ...exposed, faceUp: true }
@@ -141,6 +201,39 @@ export function moveTableauToFoundation(state: GameState, column: number): GameS
     foundations: { ...state.foundations, [card.suit]: [...state.foundations[card.suit], card] },
     moves: state.moves + 1,
   }
+}
+
+/** Enumerate legal card moves using exactly the same rules as the move functions. */
+export function getLegalMoves(state: GameState): LegalMove[] {
+  const moves: LegalMove[] = []
+  const waste = state.waste.at(-1)
+  if (waste) {
+    if (canPlaceOnFoundation(waste, state.foundations[waste.suit]))
+      moves.push({ kind: 'waste-to-foundation', cardId: waste.id, suit: waste.suit })
+    state.tableau.forEach((pile, toColumn) => {
+      if (canPlaceOnTableau(waste, pile.at(-1)))
+        moves.push({ kind: 'waste-to-tableau', cardId: waste.id, toColumn })
+    })
+  }
+  state.tableau.forEach((source, fromColumn) => {
+    source.forEach((card, cardIndex) => {
+      if (!card.faceUp || !source.slice(cardIndex).every((item) => item.faceUp)) return
+      const revealsCard = cardIndex > 0 && !source[cardIndex - 1].faceUp
+      if (cardIndex === source.length - 1 && canPlaceOnFoundation(card, state.foundations[card.suit]))
+        moves.push({ kind: 'tableau-to-foundation', cardId: card.id, fromColumn, suit: card.suit, revealsCard })
+      state.tableau.forEach((target, toColumn) => {
+        if (toColumn !== fromColumn && canPlaceOnTableau(card, target.at(-1)))
+          moves.push({ kind: 'tableau-to-tableau', cardId: card.id, fromColumn, cardIndex, toColumn, revealsCard })
+      })
+    })
+  })
+  // Prefer moves that uncover hidden cards, then foundation progress, then other moves.
+  return moves.sort((a, b) => {
+    const reveal = Number('revealsCard' in b && b.revealsCard) - Number('revealsCard' in a && a.revealsCard)
+    if (reveal) return reveal
+    const foundation = Number(b.kind.endsWith('foundation')) - Number(a.kind.endsWith('foundation'))
+    return foundation
+  })
 }
 
 export function isWon(state: GameState): boolean {
