@@ -173,14 +173,14 @@ export default function App() {
     const name = cardName(card)
     if (move.kind === 'waste-to-foundation') {
       const suitName = move.suit[0].toUpperCase() + move.suit.slice(1)
-      setMessage(`Hint: move the ${name} from the waste pile to the ${suitName} suit pile.`)
+      setMessage(`Hint: move the ${name} from the discard pile to the ${suitName} suit pile.`)
     } else if (move.kind === 'tableau-to-foundation') {
       const suitName = move.suit[0].toUpperCase() + move.suit.slice(1)
       setMessage(`Hint: move the ${name} from column ${move.fromColumn + 1} to the ${suitName} suit pile.${move.revealsCard ? ' This will also turn over a face-down card.' : ''}`)
     } else if (move.kind === 'tableau-to-tableau') {
       setMessage(`Hint: move the ${name} and the cards beneath it from column ${move.fromColumn + 1} to column ${move.toColumn + 1}.${move.revealsCard ? ' This will also turn over a face-down card.' : ''}`)
     } else {
-      setMessage(`Hint: move the ${name} from the waste pile to column ${move.toColumn + 1}.`)
+      setMessage(`Hint: move the ${name} from the discard pile to column ${move.toColumn + 1}.`)
     }
   }
 
