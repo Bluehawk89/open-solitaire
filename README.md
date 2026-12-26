@@ -4,7 +4,7 @@
 
 Open Solitaire is being built as a modern, offline-first home for classic solitaire games. The first game is **Klondike**. The long-term goal is a polished Windows application, with other desktop platforms considered after the Windows experience is dependable.
 
- > **Project status: Early development.** The game is playable and CI produces a temporary Windows installer for testing. A published, supported release is not available yet.
+> **Project status: Early development.** The game is playable and CI produces a temporary Windows installer for testing. A published, supported release is not available yet.
 
 ## What we're building
 
