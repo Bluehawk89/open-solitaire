@@ -30,7 +30,7 @@ jobs:
           npm install --global npm@10.9.2
           npm cache clean --force
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Audit dependencies
         run: npm audit --audit-level=moderate
       - name: Run tests
@@ -57,7 +57,7 @@ jobs:
           npm install --global npm@10.9.2
           npm cache clean --force
       - name: Install frontend dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Run game engine tests
         run: npm test
       - name: Build frontend assets
