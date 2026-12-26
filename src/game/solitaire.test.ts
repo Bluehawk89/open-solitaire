@@ -129,6 +129,19 @@ describe('Klondike rules', () => {
     expect(isValidGameState(invalid)).toBe(false)
   })
 
+  it('rejects sparse saved-game arrays instead of throwing or accepting them', () => {
+    const game = newGame(() => 0.5)
+    const sparseTableau = [...game.tableau]
+    delete sparseTableau[3]
+    expect(isValidGameState({ ...game, tableau: sparseTableau })).toBe(false)
+
+    const sparseColumn = [...game.tableau[0]]
+    delete sparseColumn[0]
+    const tableau = [...game.tableau]
+    tableau[0] = sparseColumn
+    expect(isValidGameState({ ...game, tableau })).toBe(false)
+  })
+
   it('recognizes a completed game only when all foundations are full', () => {
     const state = newGame(() => 0.5)
     expect(isWon(state)).toBe(false)
