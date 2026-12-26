@@ -163,8 +163,10 @@ export default function App() {
     const card = [...game.waste, ...game.tableau.flat()].find((item) => item.id === move.cardId)
     if (!card) { setMessage('A legal move is available.'); return }
     const name = cardName(card)
-    if (move.kind === 'waste-to-foundation' || move.kind === 'tableau-to-foundation')
-      setMessage(`Hint: move the ${name} to its ${move.suit} foundation.`)
+    if (move.kind === 'waste-to-foundation' || move.kind === 'tableau-to-foundation') {
+      const suitName = move.suit[0].toUpperCase() + move.suit.slice(1)
+      setMessage(`Hint: move the ${name} to the ${suitName} foundation.`)
+    }
     else
       setMessage(`Hint: move the ${name} to tableau column ${move.toColumn + 1}.`)
   }
