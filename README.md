@@ -4,7 +4,7 @@
 
 Open Solitaire is being built as a modern, offline-first home for classic solitaire games. The first game is **Klondike**. The long-term goal is a polished Windows application, with other desktop platforms considered after the Windows experience is dependable.
 
-> **Project status: Early development.** This repository is the start of the project, not a finished game. There is no release installer yet.
+ > **Project status: Early development.** The game is playable and CI produces a temporary Windows installer for testing. A published, supported release is not available yet.
 
 ## What we're building
 
@@ -29,11 +29,11 @@ Open Solitaire is being built as a modern, offline-first home for classic solita
 | Project foundation and policy documents | In progress |
 | Klondike game engine and rules | In progress |
 | Playable interface | In progress |
-| Windows desktop packaging | Planned |
-| Installer and release testing | Not available yet |
+| Windows desktop packaging | CI build available for testing |
+| Installer packaging | Builds successfully in CI; Windows user testing is ongoing |
 | Additional solitaire games | Planned |
 
-Features will only be marked complete after they are implemented and tested. A Windows installer will be published here when a build has passed the project checks and is ready for user testing.
+Features will only be marked complete after they are implemented and tested. A temporary Windows installer is produced by GitHub Actions for testing. It is not yet a published release or a guarantee of full Windows compatibility.
 
 ## Technology
 
