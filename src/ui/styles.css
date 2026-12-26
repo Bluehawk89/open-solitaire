@@ -35,6 +35,9 @@ h1{font-family:Georgia,serif;font-size:clamp(29px,4vw,43px);font-weight:500;lett
 .playing-card:hover{box-shadow:0 5px 14px #061e18a0}
 .playing-card.red{color:#b52f35}.playing-card.black{color:#202a27}
 .playing-card.selected{outline:3px solid #e0c17e;outline-offset:2px;transform:translateY(-4px)}
+.playing-card.hinted{outline:3px solid #79e0a7;outline-offset:3px;box-shadow:0 0 0 5px #79e0a733,0 5px 16px #061e18a0}
+.tableau-column.hint-target .empty-column,.tableau-column.hint-target .card-stack>.stacked-card:last-child .playing-card{outline:3px dashed #79e0a7;outline-offset:3px}
+.stock-slot:disabled{opacity:.4;cursor:not-allowed}
 .corner{position:absolute;display:flex;flex-direction:column;align-items:center;line-height:1;font-family:Georgia,serif;left:6px;top:5px}.corner b{font-size:clamp(13px,1.6vw,18px)}.corner small{font-size:12px;margin-top:1px}.corner.bottom{left:auto;top:auto;right:6px;bottom:5px;transform:rotate(180deg)}
 .card-center{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(27px,4vw,43px);opacity:.9}
 .card-back{background:#173f35;border:2px solid #e0d3b3;color:#d3bd8e}
