@@ -9,7 +9,7 @@ RequestExecutionLevel admin
 
 Name "${APP_NAME}"
 Caption "${APP_NAME} Setup"
-OutFile "bin\OpenSolitaire-Setup.exe"
+OutFile "..\..\bin\OpenSolitaire-Setup.exe"
 InstallDir "$PROGRAMFILES64\Open Solitaire"
 InstallDirRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Open Solitaire" "InstallLocation"
 ShowInstDetails show
@@ -28,8 +28,8 @@ SetCompressor /SOLID lzma
 Section "Install"
   SetShellVarContext all
   SetOutPath "$INSTDIR"
-  File "bin\OpenSolitaire.exe"
-  File /oname=LICENSE.txt "..\\..\\LICENSE"
+  File "..\..\bin\OpenSolitaire.exe"
+  File /oname=LICENSE.txt "..\..\LICENSE"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
 
   CreateDirectory "$SMPROGRAMS\Open Solitaire"
