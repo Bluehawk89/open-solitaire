@@ -31,7 +31,7 @@ function CardFace({ card, selected, hinted = false, onClick, onDoubleClick, comp
       className={`playing-card ${red ? 'red' : 'black'} ${selected ? 'selected' : ''} ${hinted ? 'hinted' : ''} ${compact ? 'compact' : ''}`}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
-      aria-label={`${RANK_LABEL(card.rank)} of ${card.suit}`}
+      aria-label={cardName(card)}
       aria-pressed={selected}
     >
       <span className="corner top"><b>{RANK_LABEL(card.rank)}</b><small>{SUIT_SYMBOL[card.suit]}</small></span>
