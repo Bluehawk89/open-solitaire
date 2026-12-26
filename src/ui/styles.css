@@ -58,3 +58,8 @@ footer span:first-child{color:#d5c194;font-weight:700}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 .foundation-wrap.hint-target .foundation-slot,.foundation-wrap.hint-target .playing-card{outline:3px dashed #79e0a7;outline-offset:3px}
+
+
+/* Visible keyboard focus for every interactive game surface. */
+button:focus-visible,.foundation-wrap:focus-visible,.tableau-column:focus-visible{outline:3px solid #f0d28d;outline-offset:3px}
+.empty-column,.foundation-slot{cursor:pointer}
